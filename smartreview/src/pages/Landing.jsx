@@ -78,7 +78,7 @@ export default function Landing() {
           <button type="button" className="nav-toggle" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
           <nav className={open ? 'nav-links is-open' : 'nav-links'}>
             {LINKS.map(([id, label]) => <button type="button" key={id} onClick={go(id)}>{label}</button>)}
-            <Link to="/admin">Admin</Link>
+            <a href='/admin' >Admin</a>
           </nav>
         </div>
       </header>
