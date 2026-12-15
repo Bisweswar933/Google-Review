@@ -4,7 +4,7 @@
 // Example: 'https://my-smartreview.vercel.app'
 // QR download and standee printing stay locked until this is filled in,
 // so you can never print a QR that points to localhost.
-export const SITE_URL = '';
+export const SITE_URL = 'https://smartreview-eta.vercel.app';
 
 // Shown in the contact section. WhatsApp number: country code + number, digits only.
 export const CONTACT = {
