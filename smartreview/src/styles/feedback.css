@@ -1,21 +1,46 @@
-.fb { min-height: 100vh; background: var(--paper); }
-.progress { position: sticky; top: 0; height: 4px; background: rgb(0 0 0 / 8%); z-index: 5; }
-.progress span { display: block; height: 100%; width: 0; background: var(--brand); }
-.fb-inner { width: min(560px, 100% - 32px); margin: 0 auto; padding: 32px 0; }
-.fb header { text-align: center; margin-bottom: 28px; }
-.fb-name { font: 700 1.25rem var(--head); color: var(--brand); margin-top: 10px; }
-.fb h1 { font-size: clamp(1.7rem, 6vw, 2.2rem); margin: 28px 0 6px; }
-.fb-card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 22px 18px; margin-bottom: 18px; display: grid; gap: 22px; }
+.fb { min-height: 100vh; background: var(--paper); overflow-x: hidden; }
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 5; }
+.progress span { display: block; height: 100%; width: 0; background: #d2b98b; transition: width 0.4s; }
+.fb-inner { width: min(560px, 100% - 28px); margin: 0 auto; padding-bottom: 32px; }
+
+/* Header band in the business colour */
+.fb-hero { position: relative; isolation: isolate; text-align: center; color: #fff; padding: 36px 16px 56px; }
+.fb-hero::before {
+  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; translate: -50%;
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--brand) 78%, #fff), var(--brand) 70%);
+  border-bottom: 3px solid #d2b98b; border-radius: 0 0 40% 40% / 0 0 34px 34px;
+}
+.fb-logo { display: inline-flex; padding: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #d2b98b, 0 14px 30px rgb(0 0 0 / 28%); animation: pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.fb-name { font: 700 1.6rem var(--head); margin-top: 14px; animation: rise 0.5s 0.1s both; }
+.fb-welcome { opacity: 0.9; animation: rise 0.5s 0.2s both; }
+
+.fb-title { text-align: center; margin: 24px 0 18px; animation: rise 0.5s 0.3s both; }
+.fb h1 { font-size: clamp(1.6rem, 6.4vw, 2.2rem); color: var(--brand); margin-bottom: 4px; }
+.fb-count { display: inline-block; margin-top: 12px; padding: 3px 14px; border-radius: 30px; background: #fff; border: 1px solid #d2b98b; font-size: 0.8rem; font-weight: 600; }
+
+.fb-card { background: #fff; border-radius: 16px; padding: 20px 12px; margin-bottom: 18px; display: grid; gap: 22px; box-shadow: 0 16px 40px -22px rgb(0 0 0 / 30%); animation: rise 0.6s 0.4s both; }
 .ratings { border: 0; min-width: 0; }
-.ratings legend { font-weight: 600; font-size: 0.92rem; margin-bottom: 8px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 42px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 4px; font-size: 0.88rem; cursor: pointer; transition: background 0.2s, color 0.2s; }
-.chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-.chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.ratings legend { font: 700 0.95rem var(--head); margin-bottom: 10px; width: 100%; text-align: center; }
+.chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.chip { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px; border: 1.5px solid #ece8dc; border-radius: 12px; background: #fdfcf9; font-size: 0.68rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; transition: background 0.25s, border-color 0.25s, box-shadow 0.25s; }
+.chip input { position: absolute; z-index: 1; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.face { font-size: 1.55rem; line-height: 1.2; filter: grayscale(0.7); transition: filter 0.25s, scale 0.25s; }
+.chip:hover .face { filter: none; }
+.chip.is-on { background: color-mix(in srgb, var(--brand) 10%, #fff); border-color: var(--brand); color: var(--brand); box-shadow: 0 8px 18px -10px var(--brand); }
+.chip.is-on .face { filter: none; scale: 1.2; animation: bounce 0.45s; }
 .chip:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
-.ratings-large .chips { display: grid; }
-.ratings-large .chip { justify-content: center; min-height: 48px; font-size: 1rem; }
+.ratings-large .chip { padding: 14px 2px; }
+.ratings-large .face { font-size: 2rem; }
+
+.fb .field textarea { border-radius: 12px; }
+.fb .btn { border-radius: 40px; min-height: 52px; }
+.fb-google .btn { font-size: 1.05rem; box-shadow: 0 14px 28px -14px var(--brand); }
 .notice { background: var(--sage); border-left: 3px solid var(--forest); padding: 12px 14px; font-size: 0.88rem; }
-.status { font-size: 0.88rem; min-height: 1.4em; margin-top: -10px; }
+.status { font-size: 0.88rem; min-height: 1.4em; margin-top: -10px; text-align: center; }
 .fb-google { text-align: center; display: grid; gap: 10px; }
 .fb-footer { text-align: center; font-size: 0.78rem; color: var(--grey); margin-top: 30px; }
+
+@keyframes rise { from { opacity: 0; translate: 0 18px; } }
+@keyframes pop { from { opacity: 0; scale: 0.5; } }
+@keyframes bounce { 40% { transform: translateY(-7px) rotate(-8deg); } 70% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .fb * { animation: none !important; transition: none !important; } }

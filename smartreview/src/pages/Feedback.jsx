@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Copy, ExternalLink } from 'lucide-react';
+import { Copy, ExternalLink } from 'lucide-react';
 import BusinessLogo from '../components/BusinessLogo';
 import Modal from '../components/Modal';
 import NotFound from './NotFound';
@@ -11,17 +11,20 @@ import { aspectsFor, isPlaceholderUrl, RATINGS } from '../utils/business';
 import { buildDraft } from '../utils/draft';
 import { copyText } from '../utils/browser';
 
+// Faces shown above each option, in the same order as RATINGS in utils/business.js
+const FACES = ['🤩', '😄', '🙂', '😐', '😞'];
+
 function RatingGroup({ name, legend, value, onChange, large }) {
   return (
     <fieldset className={large ? 'ratings ratings-large' : 'ratings'}>
       <legend>{legend}</legend>
       <div className="chips">
-        {RATINGS.map((r) => (
-          <motion.label key={r} whileTap={{ scale: 0.96 }} className={value === r ? 'chip is-on' : 'chip'}>
+        {RATINGS.map((r, i) => (
+          <motion.label key={r} whileTap={{ scale: 0.9 }} whileHover={{ y: -3 }} className={value === r ? 'chip is-on' : 'chip'}>
             {/* Clicking a selected option again clears it. */}
             <input type="radio" name={name} checked={value === r} onChange={() => onChange(r)} onClick={() => value === r && onChange('')} />
-            {value === r && <Check size={14} aria-hidden="true" />}
-            {r}
+            <span className="face" aria-hidden="true">{FACES[i]}</span>
+            <span>{r}</span>
           </motion.label>
         ))}
       </div>
@@ -64,13 +67,17 @@ function FeedbackForm({ business }) {
         <motion.span animate={{ width: `${(answered / total) * 100}%` }} />
       </div>
       <div className="fb-inner">
-        <header>
-          <BusinessLogo business={business} size={84} />
+        <header className="fb-hero">
+          <span className="fb-logo"><BusinessLogo business={business} size={92} /></span>
           <p className="fb-name">{business.name}</p>
-          <p className="muted">{business.welcomeMessage}</p>
+          <p className="fb-welcome">{business.welcomeMessage}</p>
+        </header>
+
+        <div className="fb-title">
           <h1>How Was Your Experience?</h1>
           <p className="muted">Your honest feedback helps us improve.</p>
-        </header>
+          <p className="fb-count" aria-live="polite">{answered} of {total} shared</p>
+        </div>
 
         <form className="fb-card" onSubmit={(e) => e.preventDefault()}>
           <RatingGroup large name="overall" legend="Overall experience" value={overall} onChange={setOverall} />
