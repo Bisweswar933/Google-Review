@@ -1,0 +1,21 @@
+.fb { min-height: 100vh; background: var(--paper); }
+.progress { position: sticky; top: 0; height: 4px; background: rgb(0 0 0 / 8%); z-index: 5; }
+.progress span { display: block; height: 100%; width: 0; background: var(--brand); }
+.fb-inner { width: min(560px, 100% - 32px); margin: 0 auto; padding: 32px 0; }
+.fb header { text-align: center; margin-bottom: 28px; }
+.fb-name { font: 700 1.25rem var(--head); color: var(--brand); margin-top: 10px; }
+.fb h1 { font-size: clamp(1.7rem, 6vw, 2.2rem); margin: 28px 0 6px; }
+.fb-card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 22px 18px; margin-bottom: 18px; display: grid; gap: 22px; }
+.ratings { border: 0; min-width: 0; }
+.ratings legend { font-weight: 600; font-size: 0.92rem; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 42px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 4px; font-size: 0.88rem; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.chip:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+.ratings-large .chips { display: grid; }
+.ratings-large .chip { justify-content: center; min-height: 48px; font-size: 1rem; }
+.notice { background: var(--sage); border-left: 3px solid var(--forest); padding: 12px 14px; font-size: 0.88rem; }
+.status { font-size: 0.88rem; min-height: 1.4em; margin-top: -10px; }
+.fb-google { text-align: center; display: grid; gap: 10px; }
+.fb-footer { text-align: center; font-size: 0.78rem; color: var(--grey); margin-top: 30px; }

@@ -1,0 +1,55 @@
+// PUBLISHED businesses: these are live for every visitor.
+// Admin > "Publish" downloads a new copy of this file. Replace this one and redeploy.
+export const businesses = [
+  {
+    slug: 'royal-restaurant',
+    name: 'Royal Restaurant',
+    category: 'Restaurant',
+    logo: '',
+    description: 'Family dining with North Indian and Odia favourites.',
+    primaryColor: '#6B1F2A',
+    backgroundColor: '#FBF6EE',
+    welcomeMessage: 'Thank you for dining with us.',
+    googleReviewUrl: 'https://search.google.com/local/writereview?placeid=DEMO_PLACEHOLDER_ROYAL_RESTAURANT',
+    draftEnabled: true,
+    createdAt: '2026-12-01',
+  },
+  {
+    slug: 'sharma-sweets',
+    name: 'Sharma Sweets',
+    category: 'Sweet Shop',
+    logo: '',
+    description: 'Fresh sweets and snacks, made every morning.',
+    primaryColor: '#8A4B0F',
+    backgroundColor: '#FFF8EA',
+    welcomeMessage: 'Thank you for visiting our sweet shop.',
+    googleReviewUrl: 'https://search.google.com/local/writereview?placeid=DEMO_PLACEHOLDER_SHARMA_SWEETS',
+    draftEnabled: true,
+    createdAt: '2026-12-05',
+  },
+  {
+    slug: 'city-salon',
+    name: 'City Salon',
+    category: 'Salon',
+    logo: '',
+    description: 'Hair, skin and grooming in the heart of the city.',
+    primaryColor: '#1F4E5A',
+    backgroundColor: '#F4F7F6',
+    welcomeMessage: 'Thank you for choosing City Salon.',
+    googleReviewUrl: 'https://search.google.com/local/writereview?placeid=DEMO_PLACEHOLDER_CITY_SALON',
+    draftEnabled: true,
+    createdAt: '2026-12-09',
+  }, {
+    "slug": "balasore",
+    "name": "Sneha's Home Plate",
+    "category": "Restaurant",
+    "logo": "",
+    "description": "",
+    "primaryColor": "#2b6091",
+    "backgroundColor": "#fcfcfc",
+    "welcomeMessage": "Thank you for visiting us.",
+    "googleReviewUrl": "https://search.google.com/local/writereview?placeid=ChIJH4hQQwD1HDoRBsQxPZrx1Vw",
+    "draftEnabled": true,
+    "createdAt": "2026-12-15"
+  }
+];

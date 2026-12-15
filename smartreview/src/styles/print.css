@@ -1,0 +1,24 @@
+/* A5 standee: 148 × 210 mm. Screen and print use the same millimetre layout. */
+.standee { width: 148mm; height: 209mm; flex: none; background: #fff; padding: 7mm; color: #244638; text-align: center; overflow: hidden; }
+.standee-frame { height: 100%; border: 0.5mm solid #d2b98b; outline: 0.2mm solid #d2b98b; outline-offset: 1.5mm; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6mm; }
+.standee .logo { width: 24mm !important; height: 24mm !important; }
+.standee-name { font-size: 22pt; margin-top: 4mm; line-height: 1.15; overflow-wrap: anywhere; }
+.standee-rule { display: flex; align-items: center; gap: 3mm; margin: 3mm 0 4mm; font: 500 13pt 'DM Sans', sans-serif; }
+.standee-rule::before, .standee-rule::after { content: ''; width: 12mm; height: 0.3mm; background: #d2b98b; }
+.standee-qr svg { display: block; width: 86mm; height: 86mm; }
+.standee-cta { font: 700 12.5pt 'DM Sans', sans-serif; letter-spacing: 0.08em; margin-top: 4mm; }
+.standee-hint { font-size: 9pt; color: #777d77; margin-top: 1mm; }
+.standee-url { font-size: 8pt; color: #777d77; margin-top: 3mm; overflow-wrap: anywhere; }
+@media screen and (max-width: 620px) { .standee { zoom: 0.6; } }
+
+@page { size: A5 portrait; margin: 0; }
+@media print {
+  html, body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #root > div { opacity: 1 !important; }
+  .no-print, .nav, .side { display: none !important; }
+  .standee-page { display: block; min-height: 0; padding: 0; background: #fff; }
+  .standee { margin: 0 auto; zoom: 1; break-inside: avoid; }
+  /* If someone presses Ctrl+P on an unready standee, print a warning instead. */
+  .is-draft .standee { display: none; }
+  .is-draft .draft-warning { display: block; padding: 20mm; text-align: center; font-size: 18pt; }
+}
