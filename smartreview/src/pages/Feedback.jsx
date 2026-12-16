@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Copy, ExternalLink } from 'lucide-react';
 import BusinessLogo from '../components/BusinessLogo';
 import Modal from '../components/Modal';
@@ -10,11 +10,12 @@ import { useSeo } from '../hooks/useSeo';
 import { aspectsFor, isPlaceholderUrl, RATINGS } from '../utils/business';
 import { buildDraft } from '../utils/draft';
 import { copyText } from '../utils/browser';
+import { burstEmoji, flyEmoji } from '../utils/fly';
 
 // Faces shown above each option, in the same order as RATINGS in utils/business.js
 const FACES = ['🤩', '😄', '🙂', '😐', '😞'];
 
-function RatingGroup({ name, legend, value, onChange, large }) {
+function RatingGroup({ name, legend, value, onChange, large, fly }) {
   return (
     <fieldset className={large ? 'ratings ratings-large' : 'ratings'}>
       <legend>{legend}</legend>
@@ -22,7 +23,7 @@ function RatingGroup({ name, legend, value, onChange, large }) {
         {RATINGS.map((r, i) => (
           <motion.label key={r} whileTap={{ scale: 0.9 }} whileHover={{ y: -3 }} className={value === r ? 'chip is-on' : 'chip'}>
             {/* Clicking a selected option again clears it. */}
-            <input type="radio" name={name} checked={value === r} onChange={() => onChange(r)} onClick={() => value === r && onChange('')} />
+            <input type="radio" name={name} checked={value === r} onChange={(e) => { onChange(r); fly?.(FACES[i], e.target.closest('label').querySelector('.face')); }} onClick={() => value === r && onChange('')} />
             <span className="face" aria-hidden="true">{FACES[i]}</span>
             <span>{r}</span>
           </motion.label>
@@ -36,7 +37,8 @@ function FeedbackForm({ business }) {
   const [overall, setOverall] = useState('');
   const [ratings, setRatings] = useState({});
   const [comment, setComment] = useState('');
-  const [draft, setDraft] = useState(null);
+  const [draft, setDraft] = useState('');
+  const [edited, setEdited] = useState(false);
   const [status, setStatus] = useState('');
   const [demoNotice, setDemoNotice] = useState(false);
 
@@ -45,12 +47,23 @@ function FeedbackForm({ business }) {
   const total = aspects.length + 2;
   const demo = isPlaceholderUrl(business.googleReviewUrl);
 
-  const generate = () => {
-    setDraft(buildDraft({ businessName: business.name, overall, aspects, ratings, comment }));
-    setStatus('');
-  };
+  // The draft follows the customer's choices until they start typing in it themselves.
+  useEffect(() => {
+    if (!business.draftEnabled || edited) return;
+    setDraft(answered ? buildDraft({ businessName: business.name, overall, aspects, ratings, comment }) : '');
+  }, [overall, ratings, comment, edited]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const copy = async () => setStatus((await copyText(draft)) ? 'Review copied. Paste it on Google.' : 'Could not copy. Select the text and copy it manually.');
+  const fly = business.draftEnabled ? (char, el) => flyEmoji(char, el, document.getElementById('fb-tray')) : undefined;
+  const chips = [['overall', 'Overall', overall], ...aspects.map((a) => [a.key, a.label, ratings[a.key]])]
+    .filter(([, , v]) => v)
+    .map(([key, label, v]) => ({ key, label, face: FACES[RATINGS.indexOf(v)] }));
+
+  const copy = async (e) => {
+    const button = e.currentTarget;
+    const ok = await copyText(draft);
+    setStatus(ok ? 'Review copied. Paste it on Google.' : 'Could not copy. Select the text and copy it manually.');
+    if (ok) burstEmoji([...new Set(chips.map((c) => c.face))], button);
+  };
 
   // The same button for every customer, whatever they rated.
   const googleButton = !business.googleReviewUrl ? (
@@ -80,34 +93,35 @@ function FeedbackForm({ business }) {
         </div>
 
         <form className="fb-card" onSubmit={(e) => e.preventDefault()}>
-          <RatingGroup large name="overall" legend="Overall experience" value={overall} onChange={setOverall} />
+          <RatingGroup large fly={fly} name="overall" legend="Overall experience" value={overall} onChange={setOverall} />
           {aspects.map((a) => (
-            <RatingGroup key={a.key} name={a.key} legend={a.label} value={ratings[a.key]} onChange={(v) => setRatings((r) => ({ ...r, [a.key]: v }))} />
+            <RatingGroup key={a.key} fly={fly} name={a.key} legend={a.label} value={ratings[a.key]} onChange={(v) => setRatings((r) => ({ ...r, [a.key]: v }))} />
           ))}
           <label className="field">
             <span>Anything else? (optional)</span>
             <textarea rows={3} maxLength={500} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Write in your own words" />
           </label>
-          {business.draftEnabled && (
-            <button type="button" className="btn btn-outline" disabled={!answered} onClick={generate}>
-              {draft === null ? 'Create my review draft' : 'Update draft from my choices'}
-            </button>
-          )}
         </form>
 
-        <AnimatePresence>
-          {draft !== null && (
-            <motion.section className="fb-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-              <label className="field">
-                <span>Your review draft (edit it freely)</span>
-                <textarea rows={5} value={draft} onChange={(e) => setDraft(e.target.value)} />
-              </label>
-              <p className="notice">Please review your draft and only share an honest description of your actual experience.</p>
-              <button type="button" className="btn btn-outline" onClick={copy} disabled={!draft.trim()}><Copy size={16} /> Copy Review</button>
-              <p className="status" role="status">{status}</p>
-            </motion.section>
-          )}
-        </AnimatePresence>
+        {business.draftEnabled && (
+          <section className="fb-card" id="fb-draft-box">
+            <h2 className="draft-title">Your review draft</h2>
+            <div className="tray" id="fb-tray">
+              {chips.length === 0 && <span className="muted small">Tap an emoji above. It will fly here.</span>}
+              {chips.map((c) => (
+                <span key={c.key + c.face} className="tray-chip"><span>{c.face}</span><small>{c.label}</small></span>
+              ))}
+            </div>
+            <label className="field">
+              <span>Edit your draft freely</span>
+              <textarea rows={5} value={draft} placeholder="Your draft will appear here as you choose" onChange={(e) => { setDraft(e.target.value); setEdited(true); }} />
+            </label>
+            {edited && <button type="button" className="btn btn-outline btn-small" onClick={() => setEdited(false)}>Reset draft from my choices</button>}
+            <p className="notice">Please review your draft and only share an honest description of your actual experience.</p>
+            <button type="button" className="btn btn-outline" onClick={copy} disabled={!draft.trim()}><Copy size={16} /> Copy Review</button>
+            <p className="status" role="status">{status}</p>
+          </section>
+        )}
 
         <section className="fb-google">
           {googleButton}
